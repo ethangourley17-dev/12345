@@ -7,7 +7,8 @@ export enum AppTab {
   STRATEGY_CHAT = 'strategy-chat',
   LIVE_CONSULT = 'live-consult',
   LANDING_PAGE = 'landing-page',
-  AUDIO_LAB = 'audio-lab'
+  AUDIO_LAB = 'audio-lab',
+  ROOF_MEASUREMENT = 'roof-measurement'
 }
 
 export interface GeneratedContent {

@@ -50,6 +50,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       bg: 'from-yellow-600 to-orange-600'
     },
     {
+      tab: AppTab.ROOF_MEASUREMENT,
+      title: 'Roof Measurement Tool',
+      desc: 'AI-powered roof measurement, cost estimation, and ROI reports.',
+      icon: '🏠',
+      bg: 'from-cyan-600 to-blue-600'
+    },
+    {
       tab: AppTab.LIVE_CONSULT,
       title: 'Live Affiliate Mentor',
       desc: 'Real-time voice consultation for tactical optimization.',
