@@ -279,13 +279,17 @@ export const analyzeImage = async (imageBase64: string): Promise<string> => {
 
 // LIVE API HELPERS
 export function decode(base64: string) {
-  const binaryString = atob(base64);
-  const len = binaryString.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
+  try {
+    const binaryString = atob(base64);
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes;
+  } catch (error) {
+    return new Uint8Array(0);
   }
-  return bytes;
 }
 
 export function encode(bytes: Uint8Array) {
