@@ -289,12 +289,14 @@ export function decode(base64: string) {
 }
 
 export function encode(bytes: Uint8Array) {
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
+  const CHUNK_SIZE = 0x8000; // 32KB chunks to avoid stack overflow
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += CHUNK_SIZE) {
+    // String.fromCharCode.apply can be used on Uint8Array directly in most environments,
+    // which is faster than converting to a standard Array.
+    chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK_SIZE) as any));
   }
-  return btoa(binary);
+  return btoa(chunks.join(''));
 }
 
 export async function decodeAudioData(
