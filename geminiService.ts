@@ -4,6 +4,105 @@ import { GoogleGenAI, Type, Modality } from "@google/genai";
 // Creating a new instance per call ensures we always have the latest API key from the user dialog.
 const getAI = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
 
+const SEO_CONTENT_CONFIG = {
+  tools: [{ googleSearch: {} }],
+  responseMimeType: "application/json",
+  responseSchema: {
+    type: Type.OBJECT,
+    properties: {
+      title: { type: Type.STRING },
+      body: { type: Type.STRING },
+      metaDescription: { type: Type.STRING },
+      suggestedSeoKeywords: { type: Type.ARRAY, items: { type: Type.STRING } }
+    },
+    required: ["title", "body", "metaDescription", "suggestedSeoKeywords"]
+  }
+};
+
+const LANDING_PAGE_CONFIG = {
+  responseMimeType: "application/json",
+  responseSchema: {
+    type: Type.OBJECT,
+    properties: {
+      hero: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING },
+          subtitle: { type: Type.STRING },
+          cta: { type: Type.STRING }
+        },
+        required: ["title", "subtitle", "cta"]
+      },
+      features: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            title: { type: Type.STRING },
+            description: { type: Type.STRING },
+            icon: { type: Type.STRING }
+          },
+          required: ["title", "description", "icon"]
+        }
+      },
+      stats: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            label: { type: Type.STRING },
+            value: { type: Type.STRING }
+          },
+          required: ["label", "value"]
+        }
+      },
+      testimonials: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            name: { type: Type.STRING },
+            quote: { type: Type.STRING },
+            rating: { type: Type.NUMBER }
+          },
+          required: ["name", "quote", "rating"]
+        }
+      },
+      faq: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            q: { type: Type.STRING },
+            a: { type: Type.STRING }
+          },
+          required: ["q", "a"]
+        }
+      },
+      footerText: { type: Type.STRING }
+    },
+    required: ["hero", "features", "stats", "testimonials", "faq", "footerText"]
+  }
+};
+
+const MULTI_SPEAKER_AUDIO_CONFIG = {
+  responseModalities: [Modality.AUDIO],
+  speechConfig: {
+    multiSpeakerVoiceConfig: {
+      speakerVoiceConfigs: [
+        {
+          speaker: 'Joe',
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
+        },
+        {
+          speaker: 'Jane',
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Puck' } }
+        }
+      ]
+    }
+  }
+};
+
 export const generateSEOContent = async (topic: string, keywords: string[]): Promise<any> => {
   const ai = getAI();
   const prompt = `Write a high-converting, SEO-optimized casino strategy blog post about "${topic}". 
@@ -14,20 +113,7 @@ export const generateSEOContent = async (topic: string, keywords: string[]): Pro
   const response = await ai.models.generateContent({
     model: 'gemini-3-flash-preview',
     contents: prompt,
-    config: {
-      tools: [{ googleSearch: {} }],
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          body: { type: Type.STRING },
-          metaDescription: { type: Type.STRING },
-          suggestedSeoKeywords: { type: Type.ARRAY, items: { type: Type.STRING } }
-        },
-        required: ["title", "body", "metaDescription", "suggestedSeoKeywords"]
-      }
-    }
+    config: SEO_CONTENT_CONFIG
   });
 
   const data = JSON.parse(response.text);
@@ -51,71 +137,7 @@ export const generateLandingPageData = async (offer: string, audience: string, s
   const response = await ai.models.generateContent({
     model: 'gemini-3-flash-preview',
     contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          hero: {
-            type: Type.OBJECT,
-            properties: {
-              title: { type: Type.STRING },
-              subtitle: { type: Type.STRING },
-              cta: { type: Type.STRING }
-            },
-            required: ["title", "subtitle", "cta"]
-          },
-          features: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                title: { type: Type.STRING },
-                description: { type: Type.STRING },
-                icon: { type: Type.STRING }
-              },
-              required: ["title", "description", "icon"]
-            }
-          },
-          stats: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                label: { type: Type.STRING },
-                value: { type: Type.STRING }
-              },
-              required: ["label", "value"]
-            }
-          },
-          testimonials: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                name: { type: Type.STRING },
-                quote: { type: Type.STRING },
-                rating: { type: Type.NUMBER }
-              },
-              required: ["name", "quote", "rating"]
-            }
-          },
-          faq: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                q: { type: Type.STRING },
-                a: { type: Type.STRING }
-              },
-              required: ["q", "a"]
-            }
-          },
-          footerText: { type: Type.STRING }
-        },
-        required: ["hero", "features", "stats", "testimonials", "faq", "footerText"]
-      }
-    }
+    config: LANDING_PAGE_CONFIG
   });
   return JSON.parse(response.text);
 };
@@ -129,23 +151,7 @@ export const generateMultiSpeakerAudio = async (joeText: string, janeText: strin
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash-preview-tts",
     contents: [{ parts: [{ text: prompt }] }],
-    config: {
-      responseModalities: [Modality.AUDIO],
-      speechConfig: {
-        multiSpeakerVoiceConfig: {
-          speakerVoiceConfigs: [
-            {
-              speaker: 'Joe',
-              voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
-            },
-            {
-              speaker: 'Jane',
-              voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Puck' } }
-            }
-          ]
-        }
-      }
-    }
+    config: MULTI_SPEAKER_AUDIO_CONFIG
   });
 
   const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
